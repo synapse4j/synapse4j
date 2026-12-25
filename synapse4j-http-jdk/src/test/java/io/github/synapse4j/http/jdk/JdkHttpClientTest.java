@@ -2,8 +2,6 @@ package io.github.synapse4j.http.jdk;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -21,7 +19,7 @@ import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.AfterEach;
@@ -321,12 +319,11 @@ class JdkHttpClientTest {
         HttpRequest request = new HttpRequest(baseUrl + "/stall");
 
         HttpResponse response = client.send(request);
-        AtomicBoolean readReturnedNormally = new AtomicBoolean();
+        AtomicInteger readResult = new AtomicInteger(Integer.MIN_VALUE);
         AtomicReference<Throwable> readFailure = new AtomicReference<>();
         Thread reader = Thread.ofVirtual().start(() -> {
             try {
-                response.getBody().read();
-                readReturnedNormally.set(true);
+                readResult.set(response.getBody().read());
             } catch (Throwable t) {
                 readFailure.set(t);
             }
@@ -336,9 +333,14 @@ class JdkHttpClientTest {
             Thread.sleep(200);
             response.close();
             assertTrue(reader.join(Duration.ofSeconds(5)), "reader thread did not exit after close");
-            assertFalse(readReturnedNormally.get(), "read should not complete on a stalled body");
-            assertNotNull(readFailure.get(), "blocked read should fail when the response is closed");
-            assertTrue(readFailure.get() instanceof IOException, readFailure.get()::toString);
+            // JDK 21 fails the blocked read with an IOException when the body stream closes; JDK 25
+            // ends it with EOF. Both cancel the stalled body without delivering a byte.
+            Throwable failure = readFailure.get();
+            if (failure != null) {
+                assertTrue(failure instanceof IOException, failure::toString);
+            } else {
+                assertEquals(-1, readResult.get(), "a stalled body ended by close must answer end of stream");
+            }
         } finally {
             release.countDown();
             response.close();
