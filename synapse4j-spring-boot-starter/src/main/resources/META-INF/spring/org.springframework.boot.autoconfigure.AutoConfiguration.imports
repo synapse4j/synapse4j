@@ -1,2 +1,3 @@
 io.github.synapse4j.spring.boot.Synapse4jAutoConfiguration
 io.github.synapse4j.spring.boot.tool.Synapse4jToolsAutoConfiguration
+io.github.synapse4j.spring.boot.mcp.Synapse4jMcpAutoConfiguration

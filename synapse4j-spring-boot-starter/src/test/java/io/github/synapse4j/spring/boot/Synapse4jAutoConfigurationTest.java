@@ -47,6 +47,7 @@ import io.github.synapse4j.json.JsonSchemaBuilder;
 import io.github.synapse4j.openai.OpenAiCompletionsChatClient;
 import io.github.synapse4j.openai.OpenAiConfig;
 import io.github.synapse4j.openai.OpenAiResponsesChatClient;
+import io.github.synapse4j.spring.boot.mcp.Synapse4jMcpAutoConfiguration;
 import io.github.synapse4j.spring.boot.tool.Synapse4jToolsAutoConfiguration;
 import io.github.synapse4j.tool.DefaultToolExecutor;
 import io.github.synapse4j.tool.ToolExecutor;
@@ -491,7 +492,8 @@ class Synapse4jAutoConfigurationTest {
         }
         assertThat(listed).as("listed in " + IMPORTS)
                 .contains(Synapse4jAutoConfiguration.class.getName(),
-                        Synapse4jToolsAutoConfiguration.class.getName());
+                        Synapse4jToolsAutoConfiguration.class.getName(),
+                        Synapse4jMcpAutoConfiguration.class.getName());
     }
 
     /** Captures the outgoing request body and replays a canned completion. */

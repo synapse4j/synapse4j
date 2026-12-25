@@ -20,8 +20,8 @@ not covered by the build and may or may not work: the JSON module needs Jackson 
 was the first to manage.
 
 The artifact carries the library modules the stack needs — the Jackson codec, both transports'
-modules, and the OpenAI and Anthropic provider modules — so every `synapse4j.chat.client` value works
-with no further dependencies. The one library it deliberately leaves off your classpath is Apache
+modules, the OpenAI and Anthropic provider modules, and the MCP module — so every
+`synapse4j.chat.client` value works with no further dependencies. The one library it deliberately leaves off your classpath is Apache
 HttpClient 5 itself; see [Transports](#transports).
 
 ## What it wires
@@ -144,6 +144,49 @@ either way. A name written in an entry does not move the entry it came from.
 
 The starter's own steps are ordered beans; declare a `ToolMethodSpecCustomizer` of your own,
 `@Order`ed, to slot in among them.
+
+## MCP servers
+
+The starter can also connect MCP servers and lend their tools to every chat client. Configure each
+server under `synapse4j.mcp.servers.<alias>` with either a Streamable HTTP `url` or a stdio
+`command` and its arguments — exactly one of the two:
+
+```yaml
+synapse4j:
+  mcp:
+    servers:
+      files:
+        url: https://mcp.example.com/mcp
+        headers:
+          Authorization: Bearer ${MCP_TOKEN}
+      local:
+        command: npx
+        args: ["-y", "@modelcontextprotocol/server-filesystem", "/workspace"]
+        environment:
+          API_TOKEN: ${API_TOKEN}
+```
+
+The alias is the server's name and the prefix of its default tool names (`files__read_file`).
+Every configured server is validated before any connection opens, then connected eagerly at
+startup; a server that cannot be reached fails the context with its alias named, closing sessions
+already opened. Closing the context closes every session. `synapse4j.mcp.servers` can hold several
+servers; their tools are combined into one dynamic provider on each chat client, and the provider
+sees tool-list refreshes and reconnects on the next request preparation.
+
+An MCP tool colliding with another MCP tool, or with a default tool already on the chat client,
+fails request preparation with a clear error instead of silently replacing it. A tool supplied by
+the request itself still wins, as the core contract says. Applications that need the lossless MCP
+view can inject the auto-configured `McpSessionRegistry`, reach a session by alias, and use
+`McpToolDeclaration` and `McpToolResult` directly; after a server reports an expired session,
+call `registry.reconnect(alias)` and the next request uses the fresh session. Failed tool calls
+are never replayed automatically. See [MCP](mcp.md) for what the module keeps beside the
+model-facing projection.
+
+The starter's MCP beans back off when you declare your own `McpSessionRegistry` or
+`McpToolRegistrar`. For stdio environment keys that must keep their exact case, Spring's bracket
+notation (`[API_TOKEN]`) preserves the key; the properties remain out of `toString()` output. The
+`synapse4j.mcp.servers` key itself has configuration metadata, while the nested server fields are
+documented on `McpServerProperties`.
 
 ## Customizing the client
 

@@ -19,8 +19,8 @@ starter 需要 Spring Boot 4.1 或更新版本——这是它构建与测试所�
 内，能不能用没有保证：JSON 模块需要 Jackson 3.1，而 Boot 4.0.4 是第一个把 Jackson 3.1 纳入依赖管理
 的版本。
 
-starter 携带这套栈所需的库模块——Jackson 编解码器、两个传输层的模块，以及 OpenAI 和 Anthropic
-提供商模块——因此 `synapse4j.chat.client` 的每个取值都无需再添加依赖即可工作。它刻意不放进你
+starter 携带这套栈所需的库模块——Jackson 编解码器、两个传输层的模块、OpenAI 和 Anthropic 提供商模块，
+以及 MCP 模块——因此 `synapse4j.chat.client` 的每个取值都无需再添加依赖即可工作。它刻意不放进你
 classpath 的那个库，是 Apache HttpClient 5 本身；见[传输层](#传输层)。
 
 ## 它接了什么
@@ -134,6 +134,42 @@ class WeatherTools {
 
 starter 自带的步骤都是排好序的 bean；声明一个自己的 `ToolMethodSpecCustomizer` 并标上 `@Order`，就能插进
 它们之间。
+
+## MCP 服务器
+
+starter 也可以连接 MCP 服务器，把它们的工具交给每个聊天客户端。每个服务器配置在
+`synapse4j.mcp.servers.<alias>` 下，设置 Streamable HTTP 的 `url`，或者 stdio 的 `command` 及其参数，
+两者恰好选一个：
+
+```yaml
+synapse4j:
+  mcp:
+    servers:
+      files:
+        url: https://mcp.example.com/mcp
+        headers:
+          Authorization: Bearer ${MCP_TOKEN}
+      local:
+        command: npx
+        args: ["-y", "@modelcontextprotocol/server-filesystem", "/workspace"]
+        environment:
+          API_TOKEN: ${API_TOKEN}
+```
+
+别名就是服务器名，也是其默认工具名的前缀（`files__read_file`）。所有服务器会先完成配置校验，再在启动
+时逐一连接；连不上的服务器会让上下文启动失败，错误中带上别名，并关闭此前已经建立的会话。上下文关闭时
+所有会话都会关闭。`synapse4j.mcp.servers` 可以配置多个服务器，它们的工具会合并成一个动态 provider，
+注册到每个聊天客户端；工具列表刷新和重新连接会在下一次请求准备时被这个 provider 看到。
+
+MCP 工具之间，或 MCP 工具与聊天客户端已有的默认工具重名时，请求准备会直接失败并说明冲突，而不是静默
+覆盖。请求自己带的同名工具仍然覆盖，遵守 core 原有的契约。需要无损 MCP 视图的应用可以注入自动配置的
+`McpSessionRegistry`，按别名取得会话，直接使用 `McpToolDeclaration` 和 `McpToolResult`；服务器报告
+会话过期后，调用 `registry.reconnect(alias)`，后续请求会使用新会话。失败的 tool 调用不会自动重放。
+模块在面向模型的投影之外还保留了什么，见 [MCP](mcp.md)。
+
+自己声明 `McpSessionRegistry` 或 `McpToolRegistrar` bean 时，starter 的对应 bean 会退让。stdio 环境变量
+需要保留原始大小写时，Spring 的方括号写法（`[API_TOKEN]`）能保住键名；这些属性不会进入 `toString()`
+输出。配置元数据包含 `synapse4j.mcp.servers` 本身，嵌套的服务器字段文档在 `McpServerProperties` 上。
 
 ## 定制客户端
 

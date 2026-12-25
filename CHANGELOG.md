@@ -5,6 +5,8 @@ version becomes the body of the GitHub Release created when that version's tag i
 
 ## [Unreleased]
 
+- MCP reaches the Spring Boot starter: `synapse4j.mcp.servers.<alias>.*` connects Streamable HTTP or stdio servers at startup, a `McpSessionRegistry` owns their sessions and exposes an explicit `reconnect(alias)`, a dynamic provider registers their tools on every `ChatClient` while refusing collisions with other MCP tools and default tools, and the registry and `McpToolRegistrar` back off when the application declares its own
+
 - MCP support arrives as `synapse4j-mcp`: `McpClient` connects to a server over Streamable HTTP through the application's `HttpClient` or over stdio through a server process, `McpSession` performs the initialize handshake, reads the server's `tools` capability, lists tools across cursors, exposes them as core `Tool`s by snapshot or `ToolProvider` with server-alias prefixes, refreshes the snapshot on `tools/list_changed` when declared, and maps tool results back to content parts — with a `requestTimeout` covering the whole HTTP/SSE exchange and cancellation of the underlying response, a configurable `maxMessageBytes` budget across SSE frames, JSON bodies and stdio lines, `McpSessionExpiredException` for a 404 session id with a reconnect path, lossless `McpToolDeclaration` and `McpToolResult` types beside the model projection, `McpSessions.toolProvider` refusing cross-session name collisions, and `McpToolException` carrying the complete result
 
 ## [0.0.3] - 2026-10-14
