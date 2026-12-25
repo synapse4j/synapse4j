@@ -19,6 +19,7 @@
 | `synapse4j-http-restclient` | 基于 Spring `RestClient` 的 `HttpClient` |
 | `synapse4j-openai` | OpenAI Chat Completions 与 Responses 协议 |
 | `synapse4j-anthropic` | Anthropic Messages 协议 |
+| `synapse4j-mcp` | MCP 客户端：把 MCP 服务器的工具接成核心工具 |
 | `synapse4j-spring-boot-starter` | Spring Boot 自动配置 |
 | `synapse4j-bom` | 供使用方统一各模块版本的 BOM |
 

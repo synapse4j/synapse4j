@@ -20,6 +20,7 @@ blocking and streaming, and tool calling end to end. Provider modules ship separ
 | `synapse4j-http-restclient` | `HttpClient` on Spring's `RestClient` |
 | `synapse4j-openai` | Chat Completions and Responses protocols |
 | `synapse4j-anthropic` | Anthropic Messages protocol |
+| `synapse4j-mcp` | MCP client: a server's tools as core tools |
 | `synapse4j-spring-boot-starter` | Auto-configuration for Spring Boot |
 | `synapse4j-bom` | Bill of materials for consumers |
 

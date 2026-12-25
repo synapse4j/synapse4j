@@ -51,14 +51,15 @@ history, sometimes a whole framework. synapse4j bundles none of them.
 2. [The call model](model.md) — the request, the response, messages, parts and options.
 3. [Conversations](conversations.md) — holding history yourself, and continuing across turns.
 4. [Tools](tools.md) — declaring tools and running the model's tool calls.
-5. [Streaming](streaming.md) — consuming an answer event by event.
-6. [Structured output](structured-output.md) — asking for JSON against a schema.
-7. [Customizing](customizing.md) — swapping components, hooks, defaults, per-call settings and the
+5. [MCP](mcp.md) — connecting MCP servers and lending their tools to a chat client.
+6. [Streaming](streaming.md) — consuming an answer event by event.
+7. [Structured output](structured-output.md) — asking for JSON against a schema.
+8. [Customizing](customizing.md) — swapping components, hooks, defaults, per-call settings and the
    generated schema.
-8. [Spring Boot](spring-boot.md) — the auto-configuring starter.
-9. [Writing a provider](writing-a-provider.md) — the shape of a provider module.
-10. [Design and trade-offs](design.md) — what the library does and does not do, and why.
-11. [Comparison with other Java libraries](comparison.md) — how it differs from LangChain4j,
+9. [Spring Boot](spring-boot.md) — the auto-configuring starter.
+10. [Writing a provider](writing-a-provider.md) — the shape of a provider module.
+11. [Design and trade-offs](design.md) — what the library does and does not do, and why.
+12. [Comparison with other Java libraries](comparison.md) — how it differs from LangChain4j,
     Spring AI and the vendor SDKs.
 
 The Javadoc is the reference for the API itself.
